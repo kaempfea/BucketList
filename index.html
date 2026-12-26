@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 &amp; 2027 — Jahresrückblick &amp; Bucket List</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e1b18'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23fffcf7'%3E27%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Ein persönlicher Rückblick auf das Jahr 2026 mit Japan, Trail Runs, Bikepacking und Meilensteinen – kombiniert mit einer interaktiven Bucket List für 2027." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Navigation -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="nav-brand">
+        <span class="brand-year">26</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-year">27</span>
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="#rueckblick" class="nav-link" id="nav-recap">Rückblick</a>
+        <a href="#japan" class="nav-link" id="nav-japan">Japan</a>
+        <a href="#trails" class="nav-link" id="nav-trails">Trails</a>
+        <a href="#bucketlist" class="nav-link nav-link-primary" id="nav-bucketlist">Bucket List 2027</a>
+      </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Intro">
+      <div class="hero-media">
+        <img src="assets/hero-fuji.jpg" alt="Sonnenaufgang über dem Mount Fuji" class="hero-image" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
+      <div class="hero-content">
+        <p class="eyebrow">Jahresedition · 2026 → 2027</p>
+        <h1 class="hero-title">Ein Jahr voller <em>Gipfel</em>, Kilometer &amp; erster Male.</h1>
+        <p class="hero-subtitle">
+          Von den Straßen Kyotos bis zum Isar-Ursprung, von unter zwei Stunden im Halbmarathon bis zur eigenen Lauftrainer-Ausbildung – und Platz für alles, was 2027 wartet.
+        </p>
+        <div class="hero-actions">
+          <a href="#rueckblick" class="btn btn-light" id="hero-cta-recap">Rückblick lesen</a>
+          <a href="#bucketlist" class="btn btn-outline-light" id="hero-cta-bucket">Bucket List 2027 öffnen</a>
+        </div>
+      </div>
+      <div class="hero-caption">
+        <span>Mt. Fuji · Sonnenaufgang</span>
+      </div>
+    </section>
+
+    <!-- Key Numbers Strip -->
+    <section class="stats-strip" aria-label="Kennzahlen 2026">
+      <div class="container stats-grid">
+        <div class="stat-item reveal">
+          <span class="stat-value">11</span>
+          <span class="stat-label">Trail Runs gemeistert</span>
+        </div>
+        <div class="stat-item reveal">
+          <span class="stat-value">&lt; 2h</span>
+          <span class="stat-label">Halbmarathon-Bestzeit</span>
+        </div>
+        <div class="stat-item reveal">
+          <span class="stat-value">6</span>
+          <span class="stat-label">Stationen durch Japan</span>
+        </div>
+        <div class="stat-item reveal">
+          <span class="stat-value">3</span>
+          <span class="stat-label">Hochzeiten gefeiert</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Feature: Japan -->
+    <section class="section feature-section" id="japan" aria-labelledby="japan-heading">
+      <div class="container feature-layout">
+        <div class="feature-image-wrap reveal">
+          <img src="assets/japan-kyoto.jpg" alt="Abendliche Holzgasse in Kyoto mit warmen Laternen" class="feature-image" loading="lazy" />
+          <p class="photo-caption">Zwischen Tradition, Bergen &amp; Neonlichtern</p>
+        </div>
+        <div class="feature-text reveal">
+          <p class="section-kicker">Kapitel I · Reise des Jahres</p>
+          <h2 id="japan-heading" class="section-title">Japan</h2>
+          <p class="section-lead">
+            Eine Reise voller Kontraste: pulsierende Großstädte, stille Gassen bei Dämmerung, nebelverhangene Bergdörfer und der unverwechselbare Blick auf den Mount Fuji.
+          </p>
+          <ol class="route-list" aria-label="Stationen der Japan-Reise">
+            <li class="route-step">
+              <span class="route-index">01</span>
+              <div>
+                <strong>Osaka</strong>
+                <span>Streetfood, Lichter &amp; Ankommen</span>
+              </div>
+            </li>
+            <li class="route-step">
+              <span class="route-index">02</span>
+              <div>
+                <strong>Kyoto</strong>
+                <span>Holzhäuser, Schreine &amp; ruhige Morgen</span>
+              </div>
+            </li>
+            <li class="route-step">
+              <span class="route-index">03</span>
+              <div>
+                <strong>Tokio</strong>
+                <span>Großstadtenergie in jedem Viertel</span>
+              </div>
+            </li>
+            <li class="route-step">
+              <span class="route-index">04</span>
+              <div>
+                <strong>Mt. Fuji</strong>
+                <span>Vulkanpanorama im frühen Licht</span>
+              </div>
+            </li>
+            <li class="route-step">
+              <span class="route-index">05</span>
+              <div>
+                <strong>Shirakawa-go</strong>
+                <span>Historische Gasshō-zukuri-Dächer im Tal</span>
+              </div>
+            </li>
+            <li class="route-step">
+              <span class="route-index">06</span>
+              <div>
+                <strong>Azumino</strong>
+                <span>Weite Natur am Fuß der Japanischen Alpen</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Feature Split: Gravel & Bikepacking -->
+    <section class="section feature-section feature-alt" aria-labelledby="gravel-heading">
+      <div class="container feature-layout feature-layout-reverse">
+        <div class="feature-image-wrap reveal">
+          <img src="assets/gravel-isar.jpg" alt="Gravel Bike mit Bikepacking-Taschen am klaren Gebirgsfluss" class="feature-image" loading="lazy" />
+          <p class="photo-caption">Erstes Gravel Bike · Bikepacking zum Isar-Ursprung</p>
+        </div>
+        <div class="feature-text reveal">
+          <p class="section-kicker">Kapitel II · Auf zwei Rädern</p>
+          <h2 id="gravel-heading" class="section-title">Schotter, Wasser &amp; Freiheit</h2>
+          <p class="section-lead">
+            2026 war das Jahr, in dem Laufen eine zweite Leidenschaft bekommen hat: das erste eigene Gravel Bike – und direkt hinaus in die Berge zum allerersten Bikepacking-Abenteuer.
+          </p>
+          <div class="highlight-notes">
+            <div class="note-block">
+              <h3>Erstes Gravel Bike</h3>
+              <p>Ein neues Kapitel für lange Tage draußen zwischen Forstwegen, Passstraßen und spontanen Umwegen.</p>
+            </div>
+            <div class="note-block">
+              <h3>Bikepacking zum Isar-Ursprung</h3>
+              <p>Taschen gepackt, losgeradelt und dort angekommen, wo die Isar glasklar aus dem Karwendel entspringt.</p>
+            </div>
+            <div class="note-block">
+              <h3>Übernachtung Ostlerhütte</h3>
+              <p>Abendlicht auf dem Grat, Hüttengemeinschaft und das Gefühl, den Bergen ganz nah zu sein.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Filterable 2026 Recap Archive -->
+    <section class="section recap-section" id="rueckblick" aria-labelledby="recap-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="section-kicker">Das komplette Jahr</p>
+            <h2 id="recap-heading" class="section-title">Rückblick 2026</h2>
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="Rückblick filtern" id="recap-filters">
+            <button type="button" class="filter-tab active" data-filter="alle" role="tab" aria-selected="true" id="recap-filter-all">Alle</button>
+            <button type="button" class="filter-tab" data-filter="laufen" role="tab" aria-selected="false" id="recap-filter-run">Laufen &amp; Trail</button>
+            <button type="button" class="filter-tab" data-filter="bike-berge" role="tab" aria-selected="false" id="recap-filter-bike">Bike &amp; Berge</button>
+            <button type="button" class="filter-tab" data-filter="reisen" role="tab" aria-selected="false" id="recap-filter-travel">Reisen</button>
+            <button type="button" class="filter-tab" data-filter="leben" role="tab" aria-selected="false" id="recap-filter-life">Menschen &amp; Momente</button>
+          </div>
+        </div>
+
+        <div class="recap-grid" id="recap-grid" aria-live="polite">
+          <!-- Dynamically populated from app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Trail Run Log -->
+    <section class="section trails-section" id="trails" aria-labelledby="trails-heading">
+      <div class="container trails-layout">
+        <div class="trails-visual reveal">
+          <img src="assets/alpine-trail.jpg" alt="Trailrunner auf einem sonnigen Berggrat in den bayerischen Alpen" class="trails-image" />
+          <div class="trails-overlay-note">
+            <span class="overlay-kicker">Saison 2026</span>
+            <strong>11 Trail Runs</strong>
+            <span>Von Neon Lights bis Nikolaus</span>
+          </div>
+        </div>
+        <div class="trails-content reveal">
+          <p class="section-kicker">Kapitel III · Draußen unterwegs</p>
+          <h2 id="trails-heading" class="section-title">Trail-Log 2026</h2>
+          <p class="section-lead">
+            Mal bei Nacht, mal über steile Gipfel, mal gemeinsam mit der Community – elf Läufe, die dieses Jahr auf den Trails geprägt haben.
+          </p>
+          <ul class="trail-list" id="trail-list">
+            <!-- Populated from app.js -->
+          </ul>
+          <p class="trail-hint">Klicke auf einen Lauf, um ihn als persönliches Highlight zu markieren.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 2027 Bucket List -->
+    <section class="section bucket-section" id="bucketlist" aria-labelledby="bucket-heading">
+      <div class="container">
+        <div class="bucket-header reveal">
+          <div>
+            <p class="section-kicker">Nächstes Kapitel</p>
+            <h2 id="bucket-heading" class="section-title">Bucket List 2027</h2>
+            <p class="section-lead">
+              Dein persönlicher Ort für Pläne, spontane Ideen und große Ziele. Alles wird automatisch in deinem Browser gespeichert – hake Dinge ab, ergänze eigene Wünsche oder exportiere deine Liste als Backup.
+            </p>
+          </div>
+          <div class="progress-summary" aria-live="polite">
+            <div class="progress-numbers">
+              <span class="progress-count" id="progress-count">0 / 0</span>
+              <span class="progress-label">erledigt</span>
+            </div>
+            <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+              <div class="progress-bar-fill" id="progress-bar-fill"></div>
+            </div>
+            <span class="progress-sub" id="progress-sub">Bereit für 2027</span>
+          </div>
+        </div>
+
+        <!-- Add New Item Form -->
+        <form class="add-form reveal" id="add-bucket-form" aria-label="Neuen Bucket-List-Punkt hinzufügen">
+          <div class="add-form-main">
+            <label for="new-title" class="sr-only">Neuer Wunsch oder Ziel</label>
+            <input
+              type="text"
+              id="new-title"
+              name="title"
+              class="input input-title"
+              placeholder="Was möchtest du 2027 erleben?"
+              required
+              maxlength="120"
+            />
+            <button type="submit" class="btn btn-primary" id="add-bucket-submit">Hinzufügen</button>
+          </div>
+          <div class="add-form-meta">
+            <div class="form-field">
+              <label for="new-category">Kategorie</label>
+              <select id="new-category" name="category" class="select">
+                <option value="laufen">Laufen &amp; Trail</option>
+                <option value="bike-berge">Gravel &amp; Berge</option>
+                <option value="reisen">Reisen</option>
+                <option value="leben">Erlebnis &amp; Neues</option>
+                <option value="menschen">Menschen &amp; Feste</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="new-season">Zeitraum</label>
+              <select id="new-season" name="season" class="select">
+                <option value="Ganzjährig">Ganzjährig</option>
+                <option value="Frühling">Frühling</option>
+                <option value="Sommer">Sommer</option>
+                <option value="Herbst">Herbst</option>
+                <option value="Winter">Winter</option>
+              </select>
+            </div>
+            <div class="form-field form-field-grow">
+              <label for="new-note">Notiz (optional)</label>
+              <input
+                type="text"
+                id="new-note"
+                name="note"
+                class="input"
+                placeholder="z. B. Route, Begleitung oder Wunschdatum"
+                maxlength="160"
+              />
+            </div>
+          </div>
+        </form>
+
+        <!-- Toolbar: Filter, Status & Search -->
+        <div class="bucket-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Bucket List nach Kategorie filtern" id="bucket-cat-filters">
+            <button type="button" class="filter-tab active" data-cat="alle" role="tab" aria-selected="true" id="bl-cat-all">Alle</button>
+            <button type="button" class="filter-tab" data-cat="laufen" role="tab" aria-selected="false" id="bl-cat-run">Laufen &amp; Trail</button>
+            <button type="button" class="filter-tab" data-cat="bike-berge" role="tab" aria-selected="false" id="bl-cat-bike">Gravel &amp; Berge</button>
+            <button type="button" class="filter-tab" data-cat="reisen" role="tab" aria-selected="false" id="bl-cat-travel">Reisen</button>
+            <button type="button" class="filter-tab" data-cat="leben" role="tab" aria-selected="false" id="bl-cat-life">Erlebnis &amp; Neues</button>
+            <button type="button" class="filter-tab" data-cat="menschen" role="tab" aria-selected="false" id="bl-cat-people">Menschen</button>
+          </div>
+
+          <div class="toolbar-right">
+            <select id="bucket-status-filter" class="select select-compact" aria-label="Nach Status filtern">
+              <option value="alle">Alle Status</option>
+              <option value="offen">Nur offen</option>
+              <option value="erledigt">Nur erledigt</option>
+            </select>
+            <input
+              type="search"
+              id="bucket-search"
+              class="input input-search"
+              placeholder="Suchen…"
+              aria-label="Bucket List durchsuchen"
+            />
+          </div>
+        </div>
+
+        <!-- Bucket List Items -->
+        <ul class="bucket-list" id="bucket-list" aria-live="polite">
+          <!-- Populated from app.js -->
+        </ul>
+
+        <div class="empty-state hidden" id="bucket-empty">
+          <p class="empty-title">Keine Einträge gefunden.</p>
+          <p class="empty-sub">Passe den Filter an oder füge oben direkt ein neues Ziel für 2027 hinzu.</p>
+        </div>
+
+        <!-- Data Utility Bar -->
+        <div class="data-actions">
+          <p class="storage-note">Lokal im Browser gespeichert · bereit für GitHub Pages</p>
+          <div class="utility-buttons">
+            <button type="button" class="btn-text" id="btn-export">Als JSON exportieren</button>
+            <label class="btn-text btn-file-label" for="import-file" id="btn-import-label">Importieren</label>
+            <input type="file" id="import-file" accept="application/json" class="sr-only" />
+            <button type="button" class="btn-text btn-text-danger" id="btn-reset">Beispielideen zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop hidden" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Eintrag bearbeiten</h3>
+        <button type="button" class="modal-close" id="edit-modal-close" aria-label="Schließen">&times;</button>
+      </div>
+      <form id="edit-bucket-form" class="modal-form">
+        <input type="hidden" id="edit-id" />
+        <div class="form-field">
+          <label for="edit-title">Titel</label>
+          <input type="text" id="edit-title" class="input" required maxlength="120" />
+        </div>
+        <div class="modal-row">
+          <div class="form-field">
+            <label for="edit-category">Kategorie</label>
+            <select id="edit-category" class="select">
+              <option value="laufen">Laufen &amp; Trail</option>
+              <option value="bike-berge">Gravel &amp; Berge</option>
+              <option value="reisen">Reisen</option>
+              <option value="leben">Erlebnis &amp; Neues</option>
+              <option value="menschen">Menschen &amp; Feste</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="edit-season">Zeitraum</label>
+            <select id="edit-season" class="select">
+              <option value="Ganzjährig">Ganzjährig</option>
+              <option value="Frühling">Frühling</option>
+              <option value="Sommer">Sommer</option>
+              <option value="Herbst">Herbst</option>
+              <option value="Winter">Winter</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="edit-note">Notiz (optional)</label>
+          <textarea id="edit-note" class="input textarea" rows="3" maxlength="240" placeholder="Details, Ideen oder Wunschdatum…"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-ghost" id="edit-delete-btn">Löschen</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" id="edit-cancel-btn">Abbrechen</button>
+            <button type="submit" class="btn btn-primary" id="edit-save-btn">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">Rückblick 2026 &amp; Bucket List 2027</span>
+        <span class="footer-sub">Auf viele neue Kilometer, spontane Trips und gute Geschichten.</span>
+      </div>
+      <a href="#top" class="back-to-top" id="back-to-top">Nach oben ↑</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
