@@ -3,7 +3,7 @@
    ============================================ */
 
 const STORAGE_KEYS = {
-  bucket: 'bucketlist_2027_items_v1',
+  bucket: 'bucketlist_2027_items_v2',
   trailFavs: 'recap_2026_trail_favs_v1',
 };
 
@@ -167,102 +167,78 @@ const TRAIL_RUNS_2026 = [
   { id: 'trail-fries', name: 'Trail & Fries', tag: 'Community' },
 ];
 
-/* --- Starter Bucket List 2027 (inspirierend & vollständig editierbar) --- */
+/* --- Bucket List 2027 --- */
 const DEFAULT_BUCKET_2027 = [
   {
-    id: 'seed-1',
-    title: 'Mehrtägige Bikepacking-Tour übers Wochenende',
-    category: 'bike-berge',
-    season: 'Sommer',
-    note: 'Nach dem Isar-Ursprung mindestens zwei Nächte draußen unterwegs.',
-    done: false,
-  },
-  {
-    id: 'seed-2',
-    title: 'Eigene Laufgruppe oder erstes Coaching anleiten',
+    id: 'bl-2027-iatf',
+    title: 'IATF Innsbruck',
     category: 'laufen',
     season: 'Frühling',
-    note: 'Die Lauftrainer-Ausbildung aus 2026 in die Praxis bringen.',
+    note: 'Innsbruck Alpine Trailrun Festival – Sportliches Highlight 2027.',
     done: false,
   },
   {
-    id: 'seed-3',
-    title: 'Halbmarathon-Bestzeit weiter angreifen (oder 1:50 testen)',
+    id: 'bl-2027-gardasee',
+    title: 'Gardasee 42k',
     category: 'laufen',
-    season: 'Herbst',
-    note: 'Nach < 2h beim SportScheck das nächste große Ziel setzen.',
-    done: false,
-  },
-  {
-    id: 'seed-4',
-    title: 'Mindestens einen neuen alpinen Trail Run über 20 km',
-    category: 'laufen',
-    season: 'Sommer',
-    note: 'Neue Region abseits der gewohnten Hausberge erkunden.',
-    done: false,
-  },
-  {
-    id: 'seed-5',
-    title: 'Wieder eine Hüttenübernachtung zum Sonnenaufgang',
-    category: 'bike-berge',
-    season: 'Sommer',
-    note: 'So besonders wie die Ostlerhütte – früh aufstehen für das erste Licht.',
-    done: false,
-  },
-  {
-    id: 'seed-6',
-    title: 'Eine große Reise in ein neues Land planen',
-    category: 'reisen',
-    season: 'Herbst',
-    note: 'Nach Japan 2026 das nächste Traumziel entdecken.',
-    done: false,
-  },
-  {
-    id: 'seed-7',
-    title: 'Spontaner Solo-Konzert- oder Festivaltag',
-    category: 'leben',
-    season: 'Sommer',
-    note: 'Weil das Superbloom alleine richtig gut getan hat.',
-    done: false,
-  },
-  {
-    id: 'seed-8',
-    title: 'Zwei neue Städte-Kurztrips in Deutschland oder Europa',
-    category: 'reisen',
-    season: 'Ganzjährig',
-    note: 'Im Stil von Koblenz und Freiburg – einfach losfahren.',
-    done: false,
-  },
-  {
-    id: 'seed-9',
-    title: 'Etwas völlig Neues kulinarisch ausprobieren',
-    category: 'leben',
-    season: 'Ganzjährig',
-    note: 'Nach 3D-gedrucktem Fleisch: nächstes Experiment suchen.',
-    done: false,
-  },
-  {
-    id: 'seed-10',
-    title: 'Gravel-Tour mit Freunden und Einkehr am See',
-    category: 'menschen',
     season: 'Frühling',
-    note: 'Gemeinsame Runde mit entspannter Kaffeepause.',
+    note: '42 Kilometer am Gardasee.',
     done: false,
   },
   {
-    id: 'seed-11',
-    title: 'Winter-Trailrun oder Schneeschuh-Tour bei Sonnenschein',
+    id: 'bl-2027-slowenien',
+    title: 'Bikepacking in Slowenien',
     category: 'bike-berge',
-    season: 'Winter',
-    note: 'Raus an die klare Winterluft.',
+    season: 'Sommer',
+    note: 'Sportliches Abenteuer auf zwei Rädern.',
     done: false,
   },
   {
-    id: 'seed-12',
-    title: 'Einen Abend komplett offline mit Freunden verbringen',
-    category: 'menschen',
+    id: 'bl-2027-schweden',
+    title: 'Natururlaub in Schweden',
+    category: 'reisen',
+    season: 'Sommer',
+    note: 'Abschalten, draußen sein und Weite genießen.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-bamberg',
+    title: 'Wochenendtrip nach Bamberg',
+    category: 'reisen',
     season: 'Ganzjährig',
-    note: 'Kochen, spielen, lange Gespräche ohne Handy.',
+    note: 'Wochenendtrip.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-bayreuth',
+    title: 'Wochenendtrip nach Bayreuth',
+    category: 'reisen',
+    season: 'Ganzjährig',
+    note: 'Wochenendtrip.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-ulm',
+    title: 'Wochenendtrip nach Ulm',
+    category: 'reisen',
+    season: 'Ganzjährig',
+    note: 'Wochenendtrip.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-prag',
+    title: 'Wochenendtrip nach Prag',
+    category: 'reisen',
+    season: 'Ganzjährig',
+    note: 'Wochenendtrip.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-tuebingen',
+    title: 'Wochenendtrip nach Tübingen',
+    category: 'reisen',
+    season: 'Ganzjährig',
+    note: 'Wochenendtrip.',
     done: false,
   },
 ];
@@ -832,11 +808,11 @@ function initEvents() {
     }
   });
   document.getElementById('btn-reset')?.addEventListener('click', () => {
-    if (window.confirm('Möchtest du die Bucket List auf die Beispielideen für 2027 zurücksetzen?')) {
+    if (window.confirm('Möchtest du die Bucket List auf deine ursprüngliche 2027-Startliste zurücksetzen?')) {
       state.items = structuredClone(DEFAULT_BUCKET_2027);
       saveToStorage(STORAGE_KEYS.bucket, state.items);
       renderBucketList();
-      showToast('Beispielideen wiederhergestellt');
+      showToast('Startliste 2027 wiederhergestellt');
     }
   });
 }
