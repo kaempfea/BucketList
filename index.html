@@ -304,6 +304,11 @@
           </div>
 
           <div class="toolbar-right">
+            <select id="bucket-group-filter" class="select select-compact" aria-label="Bucket List gruppieren">
+              <option value="liste">Ansicht: Liste</option>
+              <option value="kategorie">Nach Kategorie</option>
+              <option value="zeitraum">Nach Zeitraum</option>
+            </select>
             <select id="bucket-status-filter" class="select select-compact" aria-label="Nach Status filtern">
               <option value="alle">Alle Status</option>
               <option value="offen">Nur offen</option>
@@ -320,19 +325,21 @@
         </div>
 
         <!-- Bucket List Items -->
-        <ul class="bucket-list" id="bucket-list" aria-live="polite">
+        <div class="bucket-list-container" id="bucket-list" aria-live="polite">
           <!-- Populated from app.js -->
-        </ul>
+        </div>
 
         <div class="empty-state hidden" id="bucket-empty">
           <p class="empty-title">Keine Einträge gefunden.</p>
           <p class="empty-sub">Passe den Filter an oder füge oben direkt ein neues Ziel für 2027 hinzu.</p>
+          <button type="button" class="btn btn-ghost empty-reset-btn" id="btn-reset-filters">Filter zurücksetzen</button>
         </div>
 
         <!-- Data Utility Bar -->
         <div class="data-actions">
-          <p class="storage-note">Lokal im Browser gespeichert · bereit für GitHub Pages</p>
+          <p class="storage-note">Nur auf diesem Gerät im Browser gespeichert · per JSON-Export zwischen Handy &amp; Laptop sichern</p>
           <div class="utility-buttons">
+            <button type="button" class="btn-text" id="btn-copy-text">Als Text kopieren</button>
             <button type="button" class="btn-text" id="btn-export">Als JSON exportieren</button>
             <label class="btn-text btn-file-label" for="import-file" id="btn-import-label">Importieren</label>
             <input type="file" id="import-file" accept="application/json" class="sr-only" />

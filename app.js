@@ -248,6 +248,7 @@ let state = {
   recapFilter: 'alle',
   bucketCatFilter: 'alle',
   bucketStatusFilter: 'alle',
+  bucketGroupMode: 'liste',
   bucketSearch: '',
   items: loadFromStorage(STORAGE_KEYS.bucket, DEFAULT_BUCKET_2027),
   trailFavs: loadFromStorage(STORAGE_KEYS.trailFavs, ['schliersee-tegernsee', 'neon-lights']),
@@ -273,17 +274,36 @@ function saveToStorage(key, value) {
   }
 }
 
-/* --- Toast Feedback --- */
+/* --- Toast Feedback (optional Undo action) --- */
 let toastTimer = null;
-function showToast(message) {
+function showToast(message, options = {}) {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = message;
+
+  el.innerHTML = '';
+  const textSpan = document.createElement('span');
+  textSpan.textContent = message;
+  el.appendChild(textSpan);
+
+  if (typeof options.onUndo === 'function') {
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo';
+    undoBtn.textContent = 'Rückgängig';
+    undoBtn.addEventListener('click', () => {
+      options.onUndo();
+      el.classList.add('hidden');
+      clearTimeout(toastTimer);
+    });
+    el.appendChild(undoBtn);
+  }
+
   el.classList.remove('hidden');
   clearTimeout(toastTimer);
+  const duration = options.onUndo ? 4500 : 2600;
   toastTimer = setTimeout(() => {
     el.classList.add('hidden');
-  }, 2600);
+  }, duration);
 }
 
 /* --- Warm Confetti Burst --- */
@@ -709,7 +729,15 @@ function initEvents() {
     });
   }
 
-  // Bucket List status & search
+  // Bucket List group, status & search
+  const groupSelect = document.getElementById('bucket-group-filter');
+  if (groupSelect) {
+    groupSelect.addEventListener('change', (e) => {
+      state.bucketGroupMode = e.target.value;
+      renderBucketList();
+    });
+  }
+
   const statusSelect = document.getElementById('bucket-status-filter');
   if (statusSelect) {
     statusSelect.addEventListener('change', (e) => {
@@ -723,6 +751,19 @@ function initEvents() {
     searchInput.addEventListener('input', (e) => {
       state.bucketSearch = e.target.value;
       renderBucketList();
+    });
+  }
+
+  document.getElementById('btn-reset-filters')?.addEventListener('click', resetBucketFilters);
+
+  // Collapsible Add Details Toggle
+  const toggleDetailsBtn = document.getElementById('toggle-add-details');
+  const addMeta = document.getElementById('add-form-meta');
+  if (toggleDetailsBtn && addMeta) {
+    toggleDetailsBtn.addEventListener('click', () => {
+      const isCollapsed = addMeta.classList.toggle('collapsed');
+      toggleDetailsBtn.setAttribute('aria-expanded', String(!isCollapsed));
+      toggleDetailsBtn.textContent = isCollapsed ? '+ Details' : '− Details';
     });
   }
 
@@ -743,20 +784,29 @@ function initEvents() {
     });
   }
 
-  // Delegated list click actions (toggle / edit)
+  // Delegated list click & keyboard actions (toggle / edit)
   const bucketList = document.getElementById('bucket-list');
   if (bucketList) {
     bucketList.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const itemEl = btn.closest('.bucket-item');
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const itemEl = target.closest('.bucket-item');
       if (!itemEl) return;
       const id = itemEl.dataset.id;
-      if (btn.dataset.action === 'toggle') {
+      if (target.dataset.action === 'toggle') {
         toggleBucketItem(id);
-      } else if (btn.dataset.action === 'edit') {
+      } else if (target.dataset.action === 'edit') {
         openEditModal(id);
       }
+    });
+
+    bucketList.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const body = e.target.closest('.bucket-body[data-action="edit"]');
+      if (!body) return;
+      e.preventDefault();
+      const itemEl = body.closest('.bucket-item');
+      if (itemEl) openEditModal(itemEl.dataset.id);
     });
   }
 
@@ -798,7 +848,8 @@ function initEvents() {
     }
   });
 
-  // Export / Import / Reset
+  // Copy Text / Export / Import / Reset
+  document.getElementById('btn-copy-text')?.addEventListener('click', copyBucketListAsText);
   document.getElementById('btn-export')?.addEventListener('click', exportBucketList);
   document.getElementById('import-file')?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
