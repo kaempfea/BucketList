@@ -880,6 +880,320 @@ button {
 }
 
 /* ============================================
+   Minimalist Europe Pin Map (2027)
+   ============================================ */
+.map-section {
+  background: var(--bg-paper-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.map-view-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.map-frame {
+  position: relative;
+  background: #e7e2d7;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1rem 0.9rem;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.europe-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md);
+  background: #e4e6e2;
+}
+
+.map-country-context {
+  fill: #f0ebe0;
+  stroke: rgba(30, 27, 24, 0.11);
+  stroke-width: 0.6;
+}
+
+.map-country-highlight {
+  fill: #fdfaf3;
+  stroke: rgba(30, 27, 24, 0.22);
+  stroke-width: 0.85;
+}
+
+.map-grat-line {
+  stroke: rgba(30, 27, 24, 0.08);
+  stroke-width: 0.6;
+  stroke-dasharray: 3 4;
+}
+
+.map-grat-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  fill: rgba(30, 27, 24, 0.36);
+  letter-spacing: 0.05em;
+}
+
+.map-pin-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-pin-halo {
+  fill: #fffcf7;
+  opacity: 0.96;
+  filter: drop-shadow(0 2px 4px rgba(30, 27, 24, 0.18));
+  transition: r 0.2s var(--ease-out);
+}
+
+.map-pin-dot {
+  transition: r 0.2s var(--ease-out), fill 0.2s ease;
+}
+
+.map-pin-pulse {
+  fill: none;
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.map-pin-group.selected .map-pin-pulse {
+  opacity: 0.65;
+  animation: pinPulse 2.2s ease-out infinite;
+}
+
+@keyframes pinPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.map-pin-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+  paint-order: stroke;
+  stroke: #fdfaf3;
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.2s ease, fill 0.2s ease;
+}
+
+.map-pin-group.selected .map-pin-label {
+  fill: var(--accent-terracotta);
+}
+
+.map-pin-group.zoomed .map-pin-label {
+  font-size: 5.5px;
+  stroke-width: 1.6px;
+}
+
+.map-pin-group.done .map-pin-label {
+  fill: var(--accent-forest);
+}
+
+.map-legend-inline {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.15rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-laufen {
+  background: var(--accent-terracotta);
+}
+
+.dot-bike-berge {
+  background: var(--accent-forest);
+}
+
+.dot-reisen {
+  background: var(--accent-slate);
+}
+
+.dot-done {
+  background: var(--accent-forest);
+  box-shadow: 0 0 0 2px #fffcf7, 0 0 0 3px var(--accent-forest);
+}
+
+.map-attribution {
+  position: absolute;
+  bottom: 0.9rem;
+  right: 1.1rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+/* Sidebar */
+.map-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.map-detail-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.map-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.map-detail-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.map-detail-status.done {
+  color: var(--accent-forest);
+}
+
+.map-detail-title {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-primary);
+  margin-bottom: 0.35rem;
+}
+
+.map-detail-note {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  margin-bottom: 1rem;
+}
+
+.map-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.map-detail-actions .btn {
+  padding: 0.52rem 1rem;
+  font-size: 0.84rem;
+}
+
+.map-pin-list {
+  list-style: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.map-pin-list-item + .map-pin-list-item {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.map-pin-row-btn {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  font-size: 0.9rem;
+  transition: background-color 0.18s ease;
+}
+
+.map-pin-row-btn:hover {
+  background: var(--bg-paper);
+}
+
+.map-pin-row-btn.active {
+  background: rgba(196, 75, 49, 0.08);
+}
+
+.map-pin-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.map-pin-row-name {
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-pin-row-btn.done .map-pin-row-name {
+  color: var(--ink-secondary);
+  text-decoration: line-through;
+}
+
+.map-pin-row-meta {
+  font-size: 0.76rem;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+}
+
+/* ============================================
    Interactive 2027 Bucket List
    ============================================ */
 .bucket-section {
@@ -1425,6 +1739,7 @@ button {
 @media (max-width: 980px) {
   .feature-layout,
   .trails-layout,
+  .map-layout,
   .bucket-header {
     grid-template-columns: 1fr;
   }

@@ -504,6 +504,7 @@ function renderBucketList() {
   if (!list || !empty) return;
 
   updateProgress();
+  if (typeof renderEuropeMap === 'function') renderEuropeMap();
 
   const filtered = getFilteredBucketItems();
   // Sort open items first, then completed
@@ -882,6 +883,233 @@ function initEvents() {
       showToast('Startliste 2027 wiederhergestellt');
     }
   });
+
+  // Europe map view toggle (Europa / Alpen & Süddeutschland)
+  document.querySelectorAll('[data-map-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mapView = btn.dataset.mapView;
+      document.querySelectorAll('[data-map-view]').forEach((b) => {
+        const active = b.dataset.mapView === state.mapView;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderEuropeMap();
+    });
+  });
+}
+
+/* --- Minimalist Europe Pin Map (2027) --- */
+const PIN_COLORS = {
+  laufen: '#c44b31',
+  'bike-berge': '#2c4f3e',
+  reisen: '#3d5263',
+  leben: '#c8923e',
+  menschen: '#6d4c55',
+};
+
+// Labels hidden in crowded full-Europe view unless selected/hovered (always shown in zoomed view)
+const FULL_VIEW_OPTIONAL_LABELS = new Set(['bl-2027-bayreuth', 'bl-2027-ulm']);
+
+function getMapItem(pinId) {
+  return (
+    state.items.find((i) => i.id === pinId) ||
+    DEFAULT_BUCKET_2027.find((i) => i.id === pinId) ||
+    null
+  );
+}
+
+function renderEuropeMap() {
+  const data = window.EUROPE_MAP_DATA;
+  const svg = document.getElementById('europe-map-svg');
+  const detailCard = document.getElementById('map-detail-card');
+  const pinList = document.getElementById('map-pin-list');
+  if (!data || !svg) return;
+
+  const isZoomed = state.mapView === 'alpen';
+  svg.setAttribute('viewBox', isZoomed ? data.zoomBox : data.viewBox);
+
+  const haloR = isZoomed ? 3.8 : 7.5;
+  const dotR = isZoomed ? 2.5 : 5;
+  const pulseR = isZoomed ? 3.8 : 7.5;
+
+  const gratLines = [
+    ...data.graticule.lats.map(
+      (g) =>
+        `<line class="map-grat-line" x1="0" y1="${g.y}" x2="720" y2="${g.y}" />` +
+        (!isZoomed ? `<text class="map-grat-label" x="10" y="${g.y - 4}">${g.deg}°N</text>` : '')
+    ),
+    ...data.graticule.lons.map(
+      (g) =>
+        `<line class="map-grat-line" x1="${g.x}" y1="0" x2="${g.x}" y2="640" />` +
+        (!isZoomed ? `<text class="map-grat-label" x="${g.x + 5}" y="22">${g.deg}°E</text>` : '')
+    ),
+  ].join('');
+
+  const attrEl = document.querySelector('.map-attribution');
+  if (attrEl) {
+    attrEl.textContent = isZoomed ? 'Alpen & Süddeutschland · 2027' : 'Europa · 2027';
+  }
+
+  const contextSvg = data.contextPaths
+    .map((p) => `<path class="map-country-context" d="${p.d}" />`)
+    .join('');
+
+  const highlightSvg = data.highlightPaths
+    .map((p) => `<path class="map-country-highlight" d="${p.d}" />`)
+    .join('');
+
+  const pinsSvg = data.pins
+    .map((pin) => {
+      const item = getMapItem(pin.id);
+      const isDone = Boolean(item?.done);
+      const isSelected = state.selectedMapPinId === pin.id;
+      const color = isDone ? '#2c4f3e' : PIN_COLORS[item?.category] || '#3d5263';
+      const showLabel = isZoomed || isSelected || !FULL_VIEW_OPTIONAL_LABELS.has(pin.id);
+      const labelDx = isZoomed ? (pin.anchor === 'start' ? 5.5 : -5.5) : pin.dx;
+      const labelDy = isZoomed ? (pin.id === 'bl-2027-bayreuth' ? -3 : pin.id === 'bl-2027-ulm' ? 5 : 2) : pin.dy;
+      const labelY = pin.y + labelDy;
+      const hitR = isZoomed ? 7.5 : 13;
+
+      return `
+        <g
+          class="map-pin-group ${isSelected ? 'selected' : ''} ${isDone ? 'done' : ''} ${isZoomed ? 'zoomed' : ''}"
+          data-pin-id="${escapeHtml(pin.id)}"
+          role="button"
+          tabindex="0"
+          aria-label="${escapeHtml(item ? item.title : pin.label)}${isDone ? ' (erledigt)' : ''}"
+        >
+          <circle cx="${pin.x}" cy="${pin.y}" r="${hitR}" fill="transparent" />
+          <circle class="map-pin-pulse" cx="${pin.x}" cy="${pin.y}" r="${pulseR}" stroke="${color}" />
+          <circle class="map-pin-halo" cx="${pin.x}" cy="${pin.y}" r="${isSelected ? haloR * 1.18 : haloR}" />
+          <circle class="map-pin-dot" cx="${pin.x}" cy="${pin.y}" r="${isSelected ? dotR * 1.15 : dotR}" fill="${color}" />
+          ${
+            showLabel
+              ? `<text class="map-pin-label" x="${pin.x + labelDx}" y="${labelY}" text-anchor="${pin.anchor}">${escapeHtml(pin.label)}</text>`
+              : ''
+          }
+        </g>
+      `;
+    })
+    .join('');
+
+  svg.innerHTML = `${gratLines}${contextSvg}${highlightSvg}${pinsSvg}`;
+
+  svg.querySelectorAll('.map-pin-group').forEach((g) => {
+    const select = () => {
+      state.selectedMapPinId = g.dataset.pinId;
+      renderEuropeMap();
+    };
+    g.addEventListener('click', select);
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select();
+      }
+    });
+  });
+
+  // Render active detail card
+  if (detailCard) {
+    const activeItem = getMapItem(state.selectedMapPinId) || getMapItem(data.pins[0].id);
+    if (activeItem) {
+      const catLabel = CATEGORY_LABELS[activeItem.category] || 'Erlebnis';
+      const inUserList = state.items.some((i) => i.id === activeItem.id);
+      detailCard.innerHTML = `
+        <div class="map-detail-top">
+          <span class="tag tag-${escapeHtml(activeItem.category)}">${escapeHtml(catLabel)}</span>
+          <span class="map-detail-status ${activeItem.done ? 'done' : ''}">${activeItem.done ? 'Erledigt ✓' : escapeHtml(activeItem.season || '2027')}</span>
+        </div>
+        <h3 class="map-detail-title">${escapeHtml(activeItem.title)}</h3>
+        <p class="map-detail-note">${escapeHtml(activeItem.note || 'Teil deiner Bucket List für 2027.')}</p>
+        ${
+          inUserList
+            ? `
+          <div class="map-detail-actions">
+            <button type="button" class="btn ${activeItem.done ? 'btn-ghost' : 'btn-primary'}" id="map-toggle-done-btn">
+              ${activeItem.done ? 'Wieder öffnen' : 'Abhaken'}
+            </button>
+            <button type="button" class="btn btn-ghost" id="map-edit-btn">Bearbeiten</button>
+          </div>
+        `
+            : `<p class="map-detail-note">Dieser Eintrag wurde aus deiner aktuellen Liste entfernt.</p>`
+        }
+      `;
+      document.getElementById('map-toggle-done-btn')?.addEventListener('click', () => {
+        toggleBucketItem(activeItem.id);
+        renderEuropeMap();
+      });
+      document.getElementById('map-edit-btn')?.addEventListener('click', () => {
+        openEditModal(activeItem.id);
+      });
+    }
+  }
+
+  // Render compact destination selector list
+  if (pinList) {
+    pinList.innerHTML = data.pins
+      .map((pin) => {
+        const item = getMapItem(pin.id);
+        const isDone = Boolean(item?.done);
+        const isSelected = state.selectedMapPinId === pin.id;
+        const dotColor = isDone ? '#2c4f3e' : PIN_COLORS[item?.category] || '#3d5263';
+        return `
+          <li class="map-pin-list-item">
+            <button
+              type="button"
+              class="map-pin-row-btn ${isSelected ? 'active' : ''} ${isDone ? 'done' : ''}"
+              data-pin-select="${escapeHtml(pin.id)}"
+            >
+              <span class="map-pin-row-left">
+                <span class="legend-dot" style="background:${dotColor}"></span>
+                <span class="map-pin-row-name">${escapeHtml(pin.label)}</span>
+              </span>
+              <span class="map-pin-row-meta">${isDone ? '✓' : escapeHtml(item?.season || '')}</span>
+            </button>
+          </li>
+        `;
+      })
+      .join('');
+
+    pinList.querySelectorAll('[data-pin-select]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedMapPinId = btn.dataset.pinSelect;
+        renderEuropeMap();
+      });
+    });
+  }
+}
+
+/* --- Bucket List Helpers --- */
+function resetBucketFilters() {
+  state.bucketCatFilter = 'alle';
+  state.bucketStatusFilter = 'alle';
+  state.bucketSearch = '';
+  document.querySelectorAll('#bucket-cat-filters .filter-tab').forEach((t) => {
+    const isAll = t.dataset.cat === 'alle';
+    t.classList.toggle('active', isAll);
+    t.setAttribute('aria-selected', String(isAll));
+  });
+  const statusSelect = document.getElementById('bucket-status-filter');
+  if (statusSelect) statusSelect.value = 'alle';
+  const searchInput = document.getElementById('bucket-search');
+  if (searchInput) searchInput.value = '';
+  renderBucketList();
+}
+
+async function copyBucketListAsText() {
+  const lines = ['Bucket List 2027', ''];
+  state.items.forEach((item) => {
+    const box = item.done ? '[x]' : '[ ]';
+    const cat = CATEGORY_LABELS[item.category] || 'Erlebnis';
+    const meta = [cat, item.season].filter(Boolean).join(' · ');
+    lines.push(`- ${box} ${item.title} (${meta})`);
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    showToast('Checkliste kopiert');
+  } catch {
+    showToast('Kopieren fehlgeschlagen');
+  }
 }
 
 /* --- Initialize --- */
@@ -890,5 +1118,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecap();
   renderTrails();
   renderBucketList();
+  renderEuropeMap();
   initEvents();
 });

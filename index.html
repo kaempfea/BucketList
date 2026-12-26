@@ -26,6 +26,7 @@
         <a href="#rueckblick" class="nav-link" id="nav-recap">Rückblick</a>
         <a href="#japan" class="nav-link" id="nav-japan">Japan</a>
         <a href="#trails" class="nav-link" id="nav-trails">Trails</a>
+        <a href="#karte" class="nav-link" id="nav-map">Karte</a>
         <a href="#bucketlist" class="nav-link nav-link-primary" id="nav-bucketlist">Bucket List 2027</a>
       </nav>
     </div>
@@ -215,6 +216,55 @@
             <!-- Populated from app.js -->
           </ul>
           <p class="trail-hint">Klicke auf einen Lauf, um ihn als persönliches Highlight zu markieren.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimalist Europe Pin Map for 2027 -->
+    <section class="section map-section" id="karte" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="map-header reveal">
+          <div>
+            <p class="section-kicker">Ausblick 2027 · Europa</p>
+            <h2 id="map-heading" class="section-title">Neun Ziele auf einen Blick</h2>
+            <p class="section-lead">
+              Vom Natururlaub in Schweden bis zum Gardasee und nach Slowenien – tippe auf einen Pin, um Details zu sehen oder ein Ziel direkt abzuhaken.
+            </p>
+          </div>
+          <div class="map-view-toggle" role="group" aria-label="Kartenausschnitt wechseln">
+            <button type="button" class="filter-tab active" data-map-view="europa" id="map-view-europa" aria-pressed="true">Europa</button>
+            <button type="button" class="filter-tab" data-map-view="alpen" id="map-view-alpen" aria-pressed="false">Alpen &amp; Süddeutschland</button>
+          </div>
+        </div>
+
+        <div class="map-layout reveal">
+          <div class="map-frame">
+            <svg
+              id="europe-map-svg"
+              class="europe-map-svg"
+              viewBox="0 0 720 640"
+              role="img"
+              aria-label="Minimalistische Europakarte mit den 9 Reise- und Sportzielen für 2027"
+            >
+              <!-- Populated from map-data.js & app.js -->
+            </svg>
+            <div class="map-legend-inline" aria-label="Kategorien auf der Karte">
+              <span class="map-legend-item"><span class="legend-dot dot-laufen"></span>Laufen &amp; Trail</span>
+              <span class="map-legend-item"><span class="legend-dot dot-bike-berge"></span>Bikepacking</span>
+              <span class="map-legend-item"><span class="legend-dot dot-reisen"></span>Reisen &amp; Trips</span>
+              <span class="map-legend-item"><span class="legend-dot dot-done"></span>Erledigt</span>
+            </div>
+            <span class="map-attribution">Europa · 2027</span>
+          </div>
+
+          <aside class="map-sidebar" aria-label="Ausgewähltes Ziel und Ortsliste">
+            <div class="map-detail-card" id="map-detail-card" aria-live="polite">
+              <!-- Populated from app.js -->
+            </div>
+            <ul class="map-pin-list" id="map-pin-list">
+              <!-- Populated from app.js -->
+            </ul>
+          </aside>
         </div>
       </div>
     </section>
@@ -413,6 +463,7 @@
     </div>
   </footer>
 
+  <script src="map-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
