@@ -226,25 +226,35 @@
         <div class="map-header reveal">
           <div>
             <p class="section-kicker">Ausblick 2027 · Europa</p>
-            <h2 id="map-heading" class="section-title">Neun Ziele auf einen Blick</h2>
+            <h2 id="map-heading" class="section-title">Zehn Ziele auf einen Blick</h2>
             <p class="section-lead">
-              Vom Natururlaub in Schweden bis zum Gardasee und nach Slowenien – tippe auf einen Pin, um Details zu sehen oder ein Ziel direkt abzuhaken.
+              Vom Natururlaub in Schweden bis in die Toskana und nach Slowenien – zoome frei hinein, ziehe die Karte oder maximiere sie für die volle Übersicht.
             </p>
           </div>
           <div class="map-view-toggle" role="group" aria-label="Kartenausschnitt wechseln">
             <button type="button" class="filter-tab active" data-map-view="europa" id="map-view-europa" aria-pressed="true">Europa</button>
-            <button type="button" class="filter-tab" data-map-view="alpen" id="map-view-alpen" aria-pressed="false">Alpen &amp; Süddeutschland</button>
+            <button type="button" class="filter-tab" data-map-view="alpen" id="map-view-alpen" aria-pressed="false">Mitteleuropa &amp; Italien</button>
           </div>
         </div>
 
-        <div class="map-layout reveal">
-          <div class="map-frame">
+        <div class="map-layout-backdrop hidden" id="map-backdrop" aria-hidden="true"></div>
+        <div class="map-layout reveal" id="map-layout">
+          <div class="map-frame" id="map-frame">
+            <div class="map-toolbar" role="group" aria-label="Karten-Steuerung">
+              <button type="button" class="map-ctrl-btn" id="map-zoom-in" title="Hineinzoomen" aria-label="Hineinzoomen">+</button>
+              <button type="button" class="map-ctrl-btn" id="map-zoom-out" title="Herauszoomen" aria-label="Herauszoomen">−</button>
+              <button type="button" class="map-ctrl-btn" id="map-zoom-reset" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen">↺</button>
+              <button type="button" class="map-ctrl-btn map-ctrl-maximize" id="map-maximize-btn" title="Karte maximieren" aria-label="Karte maximieren" aria-pressed="false">
+                <span class="max-icon" aria-hidden="true">⤢</span>
+                <span class="max-label">Maximieren</span>
+              </button>
+            </div>
             <svg
               id="europe-map-svg"
               class="europe-map-svg"
-              viewBox="0 0 720 640"
+              viewBox="0 0 720 660"
               role="img"
-              aria-label="Minimalistische Europakarte mit den 9 Reise- und Sportzielen für 2027"
+              aria-label="Minimalistische Europakarte mit den 10 Reise- und Sportzielen für 2027"
             >
               <!-- Populated from map-data.js & app.js -->
             </svg>
@@ -253,6 +263,7 @@
               <span class="map-legend-item"><span class="legend-dot dot-bike-berge"></span>Bikepacking</span>
               <span class="map-legend-item"><span class="legend-dot dot-reisen"></span>Reisen &amp; Trips</span>
               <span class="map-legend-item"><span class="legend-dot dot-done"></span>Erledigt</span>
+              <span class="map-hint-inline">Mausrad zum Zoomen · Ziehen zum Verschieben</span>
             </div>
             <span class="map-attribution">Europa · 2027</span>
           </div>

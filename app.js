@@ -3,7 +3,7 @@
    ============================================ */
 
 const STORAGE_KEYS = {
-  bucket: 'bucketlist_2027_items_v2',
+  bucket: 'bucketlist_2027_items_v4',
   trailFavs: 'recap_2026_trail_favs_v1',
 };
 
@@ -257,6 +257,14 @@ const DEFAULT_BUCKET_2027 = [
     note: 'Sportliches Ziel für den Winter.',
     done: false,
   },
+  {
+    id: 'bl-2027-toskana',
+    title: 'Toskana',
+    category: 'reisen',
+    season: 'Herbst',
+    note: 'Hügel, Städte und Genuss in Italien.',
+    done: false,
+  },
 ];
 
 /* --- State --- */
@@ -266,6 +274,10 @@ let state = {
   bucketStatusFilter: 'alle',
   bucketGroupMode: 'liste',
   bucketSearch: '',
+  selectedMapPinId: 'bl-2027-schweden',
+  mapView: 'europa',
+  mapBox: null,
+  mapMaximized: false,
   items: loadFromStorage(STORAGE_KEYS.bucket, DEFAULT_BUCKET_2027),
   trailFavs: loadFromStorage(STORAGE_KEYS.trailFavs, ['schliersee-tegernsee', 'neon-lights']),
 };
@@ -884,10 +896,14 @@ function initEvents() {
     }
   });
 
-  // Europe map view toggle (Europa / Alpen & Süddeutschland)
+  // Europe map view toggle (Europa / Mitteleuropa & Italien)
   document.querySelectorAll('[data-map-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mapView = btn.dataset.mapView;
+      const data = window.EUROPE_MAP_DATA;
+      if (data) {
+        state.mapBox = (state.mapView === 'alpen' ? data.zoomBoxArr : data.baseBox).slice();
+      }
       document.querySelectorAll('[data-map-view]').forEach((b) => {
         const active = b.dataset.mapView === state.mapView;
         b.classList.toggle('active', active);
@@ -896,6 +912,26 @@ function initEvents() {
       renderEuropeMap();
     });
   });
+
+  // Europe map zoom / reset / maximize controls
+  document.getElementById('map-zoom-in')?.addEventListener('click', () => zoomMapBy(0.74));
+  document.getElementById('map-zoom-out')?.addEventListener('click', () => zoomMapBy(1.35));
+  document.getElementById('map-zoom-reset')?.addEventListener('click', () => {
+    const data = window.EUROPE_MAP_DATA;
+    if (!data) return;
+    state.mapBox = (state.mapView === 'alpen' ? data.zoomBoxArr : data.baseBox).slice();
+    renderEuropeMap();
+  });
+  document.getElementById('map-maximize-btn')?.addEventListener('click', () => toggleMapMaximize());
+  document.getElementById('map-backdrop')?.addEventListener('click', () => toggleMapMaximize(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.mapMaximized) {
+      toggleMapMaximize(false);
+    }
+  });
+
+  initMapPanAndWheel();
 }
 
 /* --- Minimalist Europe Pin Map (2027) --- */
@@ -907,7 +943,7 @@ const PIN_COLORS = {
   menschen: '#6d4c55',
 };
 
-// Labels hidden in crowded full-Europe view unless selected/hovered (always shown in zoomed view)
+// Labels hidden in crowded full-Europe view unless selected/zoomed in
 const FULL_VIEW_OPTIONAL_LABELS = new Set(['bl-2027-bayreuth', 'bl-2027-ulm']);
 
 function getMapItem(pinId) {
@@ -918,6 +954,118 @@ function getMapItem(pinId) {
   );
 }
 
+function clampMapBox(box) {
+  const data = window.EUROPE_MAP_DATA;
+  if (!data) return box;
+  const [bx, by, bw, bh] = data.baseBox;
+  const aspect = bw / bh;
+  const minW = 90;
+  const maxW = bw;
+  const w = Math.max(minW, Math.min(maxW, box[2]));
+  const h = w / aspect;
+  const x = Math.max(bx - 20, Math.min(bx + bw - w + 20, box[0]));
+  const y = Math.max(by - 20, Math.min(by + bh - h + 20, box[1]));
+  return [x, y, w, h];
+}
+
+function ensureMapBox() {
+  const data = window.EUROPE_MAP_DATA;
+  if (!data) return [0, 0, 720, 660];
+  if (!state.mapBox) {
+    state.mapBox = (state.mapView === 'alpen' ? data.zoomBoxArr : data.baseBox).slice();
+  }
+  return state.mapBox;
+}
+
+function zoomMapBy(factor, normX = 0.5, normY = 0.5) {
+  const cur = ensureMapBox();
+  const [x, y, w, h] = cur;
+  const nextW = w * factor;
+  const nextH = h * factor;
+  const anchorX = x + w * normX;
+  const anchorY = y + h * normY;
+  state.mapBox = clampMapBox([anchorX - nextW * normX, anchorY - nextH * normY, nextW, nextH]);
+  renderEuropeMap();
+}
+
+function toggleMapMaximize(forceState) {
+  const layout = document.getElementById('map-layout');
+  const backdrop = document.getElementById('map-backdrop');
+  const btn = document.getElementById('map-maximize-btn');
+  if (!layout || !backdrop || !btn) return;
+
+  const next = typeof forceState === 'boolean' ? forceState : !state.mapMaximized;
+  state.mapMaximized = next;
+  layout.classList.toggle('maximized', next);
+  backdrop.classList.toggle('hidden', !next);
+  document.body.style.overflow = next ? 'hidden' : '';
+
+  btn.setAttribute('aria-pressed', String(next));
+  btn.setAttribute('aria-label', next ? 'Karte verkleinern' : 'Karte maximieren');
+  btn.title = next ? 'Karte verkleinern (Esc)' : 'Karte maximieren';
+  const icon = btn.querySelector('.max-icon');
+  const label = btn.querySelector('.max-label');
+  if (icon) icon.textContent = next ? '✕' : '⤢';
+  if (label) label.textContent = next ? 'Schließen' : 'Maximieren';
+}
+
+function initMapPanAndWheel() {
+  const svg = document.getElementById('europe-map-svg');
+  if (!svg) return;
+
+  svg.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const normX = rect.width ? Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) : 0.5;
+      const normY = rect.height ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
+      const factor = e.deltaY < 0 ? 0.84 : 1.19;
+      zoomMapBy(factor, normX, normY);
+    },
+    { passive: false }
+  );
+
+  let dragStart = null;
+  let moved = false;
+
+  svg.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.map-pin-group')) return;
+    const box = ensureMapBox();
+    dragStart = { x: e.clientX, y: e.clientY, box: box.slice() };
+    moved = false;
+    svg.setPointerCapture(e.pointerId);
+    svg.classList.add('dragging');
+  });
+
+  svg.addEventListener('pointermove', (e) => {
+    if (!dragStart) return;
+    const rect = svg.getBoundingClientRect();
+    const dxPx = e.clientX - dragStart.x;
+    const dyPx = e.clientY - dragStart.y;
+    if (Math.hypot(dxPx, dyPx) > 3) moved = true;
+    if (!moved || !rect.width || !rect.height) return;
+    const scaleX = dragStart.box[2] / rect.width;
+    const scaleY = dragStart.box[3] / rect.height;
+    state.mapBox = clampMapBox([
+      dragStart.box[0] - dxPx * scaleX,
+      dragStart.box[1] - dyPx * scaleY,
+      dragStart.box[2],
+      dragStart.box[3],
+    ]);
+    svg.setAttribute('viewBox', state.mapBox.map((v) => v.toFixed(1)).join(' '));
+  });
+
+  const endDrag = () => {
+    if (!dragStart) return;
+    dragStart = null;
+    svg.classList.remove('dragging');
+  };
+
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+}
+
 function renderEuropeMap() {
   const data = window.EUROPE_MAP_DATA;
   const svg = document.getElementById('europe-map-svg');
@@ -925,29 +1073,40 @@ function renderEuropeMap() {
   const pinList = document.getElementById('map-pin-list');
   if (!data || !svg) return;
 
-  const isZoomed = state.mapView === 'alpen';
-  svg.setAttribute('viewBox', isZoomed ? data.zoomBox : data.viewBox);
+  const box = ensureMapBox();
+  const baseW = data.baseBox[2];
+  const baseH = data.baseBox[3];
+  const zoomScale = box[2] / baseW;
+  const isZoomed = zoomScale < 0.72;
 
-  const haloR = isZoomed ? 3.8 : 7.5;
-  const dotR = isZoomed ? 2.5 : 5;
-  const pulseR = isZoomed ? 3.8 : 7.5;
+  svg.setAttribute('viewBox', box.map((v) => v.toFixed(1)).join(' '));
+
+  const haloR = Math.max(2.2, 7.2 * zoomScale);
+  const dotR = Math.max(1.5, 4.8 * zoomScale);
+  const pulseR = Math.max(2.2, 7.2 * zoomScale);
+  const fontSize = Math.max(3.6, 10.8 * zoomScale);
+  const strokeW = Math.max(1.0, 3.0 * zoomScale);
 
   const gratLines = [
     ...data.graticule.lats.map(
       (g) =>
-        `<line class="map-grat-line" x1="0" y1="${g.y}" x2="720" y2="${g.y}" />` +
+        `<line class="map-grat-line" x1="0" y1="${g.y}" x2="${baseW}" y2="${g.y}" />` +
         (!isZoomed ? `<text class="map-grat-label" x="10" y="${g.y - 4}">${g.deg}°N</text>` : '')
     ),
     ...data.graticule.lons.map(
       (g) =>
-        `<line class="map-grat-line" x1="${g.x}" y1="0" x2="${g.x}" y2="640" />` +
+        `<line class="map-grat-line" x1="${g.x}" y1="0" x2="${g.x}" y2="${baseH}" />` +
         (!isZoomed ? `<text class="map-grat-label" x="${g.x + 5}" y="22">${g.deg}°E</text>` : '')
     ),
   ].join('');
 
   const attrEl = document.querySelector('.map-attribution');
   if (attrEl) {
-    attrEl.textContent = isZoomed ? 'Alpen & Süddeutschland · 2027' : 'Europa · 2027';
+    const pct = Math.round((1 / zoomScale) * 100);
+    attrEl.textContent =
+      pct > 105
+        ? `${state.mapView === 'alpen' ? 'Mitteleuropa & Italien' : 'Europa'} · ${pct}%`
+        : 'Europa · 2027';
   }
 
   const contextSvg = data.contextPaths
@@ -965,26 +1124,26 @@ function renderEuropeMap() {
       const isSelected = state.selectedMapPinId === pin.id;
       const color = isDone ? '#2c4f3e' : PIN_COLORS[item?.category] || '#3d5263';
       const showLabel = isZoomed || isSelected || !FULL_VIEW_OPTIONAL_LABELS.has(pin.id);
-      const labelDx = isZoomed ? (pin.anchor === 'start' ? 5.5 : -5.5) : pin.dx;
-      const labelDy = isZoomed ? (pin.id === 'bl-2027-bayreuth' ? -3 : pin.id === 'bl-2027-ulm' ? 5 : 2) : pin.dy;
+      const labelDx = pin.dx * zoomScale;
+      const labelDy = pin.dy * zoomScale;
       const labelY = pin.y + labelDy;
-      const hitR = isZoomed ? 7.5 : 13;
+      const hitR = Math.max(4.5, 13 * zoomScale);
 
       return `
         <g
-          class="map-pin-group ${isSelected ? 'selected' : ''} ${isDone ? 'done' : ''} ${isZoomed ? 'zoomed' : ''}"
+          class="map-pin-group ${isSelected ? 'selected' : ''} ${isDone ? 'done' : ''}"
           data-pin-id="${escapeHtml(pin.id)}"
           role="button"
           tabindex="0"
           aria-label="${escapeHtml(item ? item.title : pin.label)}${isDone ? ' (erledigt)' : ''}"
         >
           <circle cx="${pin.x}" cy="${pin.y}" r="${hitR}" fill="transparent" />
-          <circle class="map-pin-pulse" cx="${pin.x}" cy="${pin.y}" r="${pulseR}" stroke="${color}" />
+          <circle class="map-pin-pulse" cx="${pin.x}" cy="${pin.y}" r="${pulseR}" stroke="${color}" style="stroke-width:${(1.5 * zoomScale).toFixed(2)}px" />
           <circle class="map-pin-halo" cx="${pin.x}" cy="${pin.y}" r="${isSelected ? haloR * 1.18 : haloR}" />
           <circle class="map-pin-dot" cx="${pin.x}" cy="${pin.y}" r="${isSelected ? dotR * 1.15 : dotR}" fill="${color}" />
           ${
             showLabel
-              ? `<text class="map-pin-label" x="${pin.x + labelDx}" y="${labelY}" text-anchor="${pin.anchor}">${escapeHtml(pin.label)}</text>`
+              ? `<text class="map-pin-label" x="${pin.x + labelDx}" y="${labelY}" text-anchor="${pin.anchor}" style="font-size:${fontSize.toFixed(1)}px;stroke-width:${strokeW.toFixed(1)}px">${escapeHtml(pin.label)}</text>`
               : ''
           }
         </g>
