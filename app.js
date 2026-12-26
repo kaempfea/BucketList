@@ -57,7 +57,7 @@ const RECAP_2026 = [
     category: 'laufen',
     tagLabel: 'Laufen & Trail',
     title: '11 Trail Runs in einer Saison',
-    description: 'Von Mammut Vroni und Wank über Neon Lights bis zum Nikolaus-Trail.',
+    description: 'Von Mammut-Trail und Wank über Neon Lights bis zum Nikolaus-Trail.',
   },
   {
     id: 'gravel-bike',
@@ -102,17 +102,17 @@ const RECAP_2026 = [
     description: 'Gefeiert, angestoßen und gemeinsame Erinnerungen gesammelt.',
   },
   {
-    id: 'hochzeit-rene-annika',
+    id: 'hochzeit-2',
     category: 'leben',
     tagLabel: 'Menschen & Momente',
-    title: 'Hochzeit René & Annika',
+    title: 'Hochzeit von Freunden',
     description: 'Ein rundum schöner Tag voller Lachen und guter Musik.',
   },
   {
-    id: 'hochzeit-kathi',
+    id: 'hochzeit-3',
     category: 'leben',
     tagLabel: 'Menschen & Momente',
-    title: 'Hochzeit Kathi Hennig',
+    title: 'Hochzeit im Freundeskreis',
     description: 'Die dritte Hochzeit des Jahres – ein weiteres Highlight im Kalender.',
   },
   {
@@ -123,10 +123,10 @@ const RECAP_2026 = [
     description: 'Einfach losgezogen, Musik gehört und den Festivaltag ganz für mich genossen.',
   },
   {
-    id: 'david-haus',
+    id: 'haus-einweihung',
     category: 'leben',
     tagLabel: 'Menschen & Momente',
-    title: 'Haus-Einweihung bei David',
+    title: 'Haus-Einweihung bei Freunden',
     description: 'Gemeinsam auf das neue Zuhause angestoßen.',
   },
   {
@@ -154,10 +154,10 @@ const RECAP_2026 = [
 
 /* --- 2026 Trail Runs (alle 11 Läufe) --- */
 const TRAIL_RUNS_2026 = [
-  { id: 'mammut-vroni', name: 'Mammut Vroni', tag: 'Mammut' },
-  { id: 'mammut-severine', name: 'Mammut Severine', tag: 'Mammut' },
+  { id: 'mammut-1', name: 'Mammut-Trail (1)', tag: 'Mammut' },
+  { id: 'mammut-2', name: 'Mammut-Trail (2)', tag: 'Mammut' },
   { id: 'wank', name: 'Wank', tag: 'Gipfel' },
-  { id: 'anita', name: 'Anita', tag: 'Community' },
+  { id: 'community-trail', name: 'Community-Trailrun', tag: 'Community' },
   { id: 'neon-lights', name: 'Neon Lights', tag: 'Nachtlauf' },
   { id: 'nikolaus', name: 'Nikolaus', tag: 'Winter' },
   { id: 'neureuth', name: 'Neureuth', tag: 'Tegernsee' },
