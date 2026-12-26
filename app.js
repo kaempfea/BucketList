@@ -241,6 +241,22 @@ const DEFAULT_BUCKET_2027 = [
     note: 'Wochenendtrip.',
     done: false,
   },
+  {
+    id: 'bl-2027-rafting',
+    title: 'Rafting',
+    category: 'leben',
+    season: 'Sommer',
+    note: 'Sportliches Wasserabenteuer.',
+    done: false,
+  },
+  {
+    id: 'bl-2027-skilanglauf',
+    title: 'Skilanglauf',
+    category: 'bike-berge',
+    season: 'Winter',
+    note: 'Sportliches Ziel für den Winter.',
+    done: false,
+  },
 ];
 
 /* --- State --- */
